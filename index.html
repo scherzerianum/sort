@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Определитель сортов антуриума Шерцера — Цветник Светлячка</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f4;
+            --card-bg: #ffffff;
+            --primary: #2e6f40;
+            --primary-hover: #235631;
+            --accent-bg: #fdf6f5;
+            --accent-border: #c94a4a;
+            --text-main: #1f2922;
+            --text-muted: #5c6b60;
+            --border-color: #dce5de;
+            --result-bg: #eef5f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+        .container { background: var(--card-bg); max-width: 560px; width: 100%; border-radius: 20px; box-shadow: 0 10px 30px rgba(31, 41, 34, 0.08); padding: 28px 24px; border: 1px solid var(--border-color); }
+        .header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+        .header h1 { font-size: 20px; color: var(--primary); margin-bottom: 6px; }
+        .header p { font-size: 13px; color: var(--text-muted); }
+        .question-text { font-size: 18px; font-weight: 600; line-height: 1.4; margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .btn-option { background: #ffffff; border: 2px solid var(--border-color); color: var(--text-main); padding: 14px 18px; border-radius: 12px; font-size: 15px; text-align: left; cursor: pointer; transition: all 0.2s ease; font-weight: 500; }
+        .btn-option:hover { border-color: var(--primary); background-color: var(--result-bg); }
+        .result-box { background: var(--result-bg); border-left: 4px solid var(--primary); padding: 18px; border-radius: 12px; margin-bottom: 16px; }
+        .result-title { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+        .result-desc { font-size: 15px; line-height: 1.55; white-space: pre-line; }
+        .expert-note { background: var(--accent-bg); border-left: 3px solid var(--accent-border); padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.45; color: #4a2c2c; margin-bottom: 20px; }
+        .nav-controls { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+        .btn-nav { background: none; border: none; color: var(--text-muted); font-size: 14px; cursor: pointer; padding: 6px 10px; border-radius: 8px; }
+        .btn-nav:hover { background: #eef2ef; color: var(--text-main); }
+        .btn-restart { background: var(--primary); color: #fff; border: none; padding: 12px 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+        .btn-restart:hover { background: var(--primary-hover); }
+        .community-footer { margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: 10px; text-align: center; }
+        .btn-community { display: inline-block; width: 100%; padding: 11px 16px; background-color: #f4f8f5; color: var(--primary); border: 1.5px solid var(--primary); border-radius: 12px; text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.2s ease; }
+        .btn-community:hover { background-color: var(--primary); color: #ffffff; }
+        .link-secondary { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+        .link-secondary:hover { color: var(--primary); text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🌸 Определитель сортов Шерцера</h1>
+        <p>Интерактивный гид по современным культиварам Anthurium scherzerianum</p>
+    </div>
+    <div id="app"></div>
+    <div class="nav-controls" id="nav-controls" style="display: none;">
+        <button class="btn-nav" onclick="goBack()">← Назад</button>
+        <button class="btn-nav" onclick="restart()">Начать заново</button>
+    </div>
+    <div class="community-footer">
+        <a href="https://vk.com" target="_blank" rel="noopener noreferrer" class="btn-community">🌿 Клуб «Цветник Светлячка | Шерцеръ» во ВКонтакте →</a>
+        <a href="https://github.io" target="_blank" rel="noopener noreferrer" class="link-secondary">🩺 Перейти в Экспресс-диагностику болезней и ухода</a>
+    </div>
+</div>
+
+<script>
+    const tree = {
+        start: {
+            question: "Какой основной окрас и рисунок покрывала у вашего антуриума Шерцера?",
+            options: [
+                { text: "Пестрое, пятнистое, с крапом, штрихами или мраморными разводами", next: "variegated_flower" },
+                { text: "Однотонное классическое красное, алое или кирпично-оранжевое", next: "red_flower" },
+                { text: "Однотонное редкого оттенка (розовое, коралловое, белое, зеленое)", next: "pastel_green_flower" },
+                { text: "Необычная форма (двойное/махровое покрывало, два початка или очень много мелких цветов)", next: "unusual_form" }
+            ]
+        },
+        // --- ВЕТКА 1: ПЕСТРЫЕ И ПЯТНИСТЫЕ ---
+        variegated_flower: {
+            question: "Как именно распределен рисунок на покрывале?",
+            options: [
+                { text: "Светлый (кремовый, белый или бледно-салатовый) фон с контрастным красным/оранжевым крапом и брызгами", next: "res_amaretti" },
+                { text: "Яркие рваные штрихи и «мазки кисти» по краю или центру (красно-белые, розово-зеленые, оранжево-красные)", next: "res_graffiti" },
+                { text: "Плавные переходы цвета (биколор / триколор) с выраженным зеленым основанием («ушками») или каймой", next: "res_limonetti_hawaii" },
+                { text: "Крупный, вытянутый куст с узкими листьями и классическим мелким крапчатым рисунком", next: "res_rothschildianum" }
+            ]
+        },
+
+        // --- ВЕТКА 2: ОДНОТОННЫЕ КРАСНЫЕ ---
+        red_flower: {
+            question: "Какой размер куста и ширина покрывала у взрослого цветущего растения?",
+            options: [
+                { text: "Средний или крупный куст, широкое овально-сердцевидное насыщенно-красное покрывало", next: "res_christine" },
+                { text: "Компактный («мини») куст с невысокими цветоносами и аккуратными алыми или оранжево-красными цветами", next: "res_mini_red" },
+                { text: "Узкое вытянутое ярко-алое или кирпичное покрывало с сильно закрученным спиральным початком", next: "res_classic_scherzer" }
+            ]
+        },
+
+        // --- ВЕТКА 3: РОЗОВЫЕ, БЕЛЫЕ, ЗЕЛЕНЫЕ ---
+        pastel_green_flower: {
+            question: "Какой именно оттенок преобладает на покрывале?",
+            options: [
+                { text: "Нежно-розовый, пудровый или лососево-коралловый", next: "res_lacetti" },
+                { text: "Чисто-белый или сливочно-белый со светлым/желтым початком", next: "res_christine_white" },
+                { text: "Салатовый, яблочно-зеленый или насыщенно-изумрудный", next: "res_smaragd" }
+            ]
+        },
+
+        // --- ВЕТКА 4: НЕОБЫЧНЫЕ ФОРМЫ ---
+        unusual_form: {
+            question: "В чем именно заключается необычность цветения?",
+            options: [
+                { text: "Регулярно выдает двойные покрывала («два паруса» на одном цветоносе) или сдвоенный початок", next: "res_giovanni" },
+                { text: "Обильное «букетное» цветение — сразу много мелких изящных цветков на компактном кусте", next: "res_millefiori" }
+            ]
+        },
+        // =====================================================================
+        // ФИНАЛЬНЫЕ КАРТОЧКИ СОРТОВ (ЧАСТЬ 1)
+        // =====================================================================
+        res_amaretti: {
+            title: "Вероятный сорт: Amaretti (Амаретти)",
+            text: "Один из самых узнаваемых современных пятнистых культиваров:\n• Покрывало: широкое, овальное, светлого кремово-белого или бледно-салатового тона, густо покрытое контрастными красными или кораллово-оранжевыми пятнами, крапом и «брызгами».\n• Початок: яркий оранжевый или красно-оранжевый, красиво закрученный.\n• Куст: компактный, хорошо кустится, с плотными темно-зелеными ланцетными листьями.\n• Особенность: рисунок на каждом покрывале уникален — при ярком освещении крап становится насыщеннее, а при недостатке света преобладает светлый фон.",
+            note: "Важно: в массовой продаже под биркой «Amaretti» иногда встречаются близкие голландские пятнистые сеянцы и клоны. Окончательно судить о сорте лучше по второму домашнему цветению."
+        },
+        res_graffiti: {
+            title: "Вероятная серия: Graffiti (Граффити — Red, Pink, Orange)",
+            text: "Популярная современная сортосерия с «художественным» двухцветным окрасом:\n• Покрывало: покрыто крупными рваными мазками, штрихами и разводами, напоминающими брызги краски (внутри серии встречаются красно-белые, розово-зеленые и оранжево-красные вариететы).\n• Початок: изогнутый или спиральный, в тон основному мазку (от желто-оранжевого до ярко-красного).\n• Куст: аккуратный, с прочными цветоносами, долго держит декоративность покрывала.",
+            note: "Важно: интенсивность штрихов зависит от температуры и подкормок — в жару рисунок может «плыть» или становиться более однотонным."
+        },
+        res_limonetti_hawaii: {
+            title: "Вероятный сорт: Limonetti (Лимонетти) или группа Hawaii",
+            text: "Эффектные культивары с плавным переходом оттенков (эффект градиента или биколора):\n• Limonetti: лимонно-салатовое или кремово-зеленое покрывало с нежным персиково-розовым или коралловым румянцем по центру и ярким оранжевым початком.\n• Группа Hawaii / Трио: выраженная зеленая зона у основания («ушек») и по краю покрывала в сочетании с красной или розовой серединой.\n• Куст: среднерослый, с глянцевыми кожистыми листьями.",
+            note: "Важно: при старении цветка зеленый оттенок усиливается у всех сортов — для точного определения оценивайте свежераскрывшееся покрывало."
+        },
+        res_rothschildianum: {
+            title: "Вероятная группа: var. Rothschildianum (Ротшильдианум) и исторические гибриды",
+            text: "Классическая коллекционная группа, положившая начало всем пятнистым антуриумам Шерцера (выведена еще в XIX веке):\n• Покрывало: вытянутое, ланцетное или узко-овальное, с характерным мелким «ситцевым» крапом (красные точки на белом фоне или белые точки на красном).\n• Куст: более крупный и раскидистый по сравнению с современными компактными голландскими гибридами, с длинными узкими листьями.",
+            note: "Важно: чистопородные исторические формы Ротшильдианума сегодня встречаются в основном в частных коллекциях и ботанических садах; в магазинах под этим именем чаще продают современные меристемные гибриды."
+        },
+        res_christine: {
+            title: "Вероятный сорт: Christine (Кристин) или Artus / Solara",
+            text: "Эталонный современный крупноцветковый красный культивар:\n• Покрывало: крупное, широкое, плотное, насыщенного бархатисто-красного или глубокого алого цвета без пятен и зеленых примесей.\n• Початок: толстый, ярко-оранжевый или кораллово-красный, закрученный в классическую спираль.\n• Куст: мощный, хорошо облиственный, с высокими крепкими цветоносами.",
+            note: "Важно: многие коммерческие красные сорта (Christine, Artus, Alexia) визуально очень близки и в торговых сетях часто идут под общим миксом Anthurium scherzerianum Red."
+        },
+        res_mini_red: {
+            title: "Вероятная серия: Mini Red / Little Red / Hanna",
+            text: "Карликовые и суперкомпактные коммерческие культивары:\n• Покрывало: небольшое (4–6 см), аккуратное, овальное или округлое, ярко-алого либо морковно-оранжевого оттенка.\n• Куст: невысокий (20–30 см вместе с горшком), с короткими черешками и узкими плотными листьями; легко кустится и дает много боковых розеток.",
+            note: "Важно: иногда «мини-Шерцером» в магазине оказывается молодой экземпляр обычного сорта, выращенный с применением ретардантов (тормозителей роста) — при домашнем уходе он может стать крупнее."
+        },
+        res_classic_scherzer: {
+            title: "Вероятная форма: видовой Anthurium scherzerianum или старые европейские гибриды",
+            text: "Классический облик природного антуриума Шерцера:\n• Покрывало: узкое, удлиненно-овальное, отогнутое назад, насыщенного алого или кирпично-оранжевого оттенка.\n• Початок: длинный, изящный, закрученный в 1,5–2 витка «поросячьим хвостиком».\n• Листья: узкие, ремневидные, матово-кожистые с заметными темными железками-точками на нижней стороне.",
+            note: "Важно: видовые экземпляры особенно требовательны к прохладной зимовке (+15…+18 °C) для закладки бутонов."
+        },
+        res_lacetti: {
+            title: "Вероятный сорт: Lacetti (Лачетти) или розовые культивары",
+            text: "Редкая и очень нежная цветовая группа среди антуриумов Шерцера:\n• Покрывало: однотонное, мягкого пудрово-розового, пастельного или лососево-кораллового оттенка, плотной восковой текстуры.\n• Початок: кремово-розовый, персиковый или светло-оранжевый.\n• Куст: компактный, аккуратный.",
+            note: "Важно: не путайте розовый Шерцер с межвидовыми гибридами типа Lady Jane или Renate (у последних лист шире и имеет сердцевидное основание от антуриума Андре, а початок почти прямой)."
+        },
+        res_christine_white: {
+            title: "Вероятный сорт: Christine White (Кристин Уайт) или var. Album",
+            text: "Белоцветковые формы антуриума Шерцера:\n• Покрывало: чисто-белое или цвета слоновой кости (иногда с легким кремовым или салатовым отливом при роспуске), плотное, широкое.\n• Початок: кремово-белый, бледно-желтый или нежно-персиковый.\n• Куст: среднего размера, с насыщенно-зелеными кожистыми листьями.",
+            note: "Важно: при слишком ярком свете или старении белое покрывало может слегка зеленеть по краям или центральной жилке — это нормальная реакция хлорофилла."
+        },
+        res_smaragd: {
+            title: "Вероятный сорт: Smaragd (Изумруд) / Arinos / Unica",
+            text: "Эффектные зеленоцветковые культивары:\n• Покрывало: от яркого яблочно-салатового до глубокого изумрудного оттенка, очень плотное, «восковое», благодаря чему цветок держится на кусте рекордно долго (до 4–6 месяцев).\n• Початок: желто-зеленый, оранжевый или контрастный красновато-терракотовый.\n• Куст: компактный или среднерослый.",
+            note: "Важно: отличить настоящий зеленоцветковый сорт от обычного позеленевшего старого цветка легко по молодому бутону — у Smaragd и Arinos покрывало раскрывается сразу зеленым."
+        },
+        res_giovanni: {
+            title: "Вероятный сорт: Giovanni (Джованни) / Twice или закрепленная двухспатовость",
+            text: "Сорта с генетически закрепленной склонностью к двойным соцветиям:\n• Покрывало: на одном цветоносе формируются сразу два «паруса» (основное покрывало и второе, чуть меньшее, расположенное напротив или под углом), реже — сдвоенный початок.\n• Окрас: чаще всего насыщенно-красный или оранжево-алый.\n• Куст: мощный, хорошо облиственный.",
+            note: "Важно: разовое двойное покрывало может выдать любой здоровый Шерцер на пике силы (спонтанная фасциация). Сортовым признаком это считается, если «двойные» цветы появляются регулярно в каждом цветении."
+        },
+        res_millefiori: {
+            title: "Вероятный сорт: Millefiori (Миллефиори — «Тысяча цветов»)",
+            text: "Обильноцветущий мелкоцветковый культивар:\n• Покрывало: небольшое, изящное, обычно ярко-красного или кораллово-алого оттенка.\n• Главная особенность: феноменальная способность закладывать сразу множество цветоносов одновременно — взрослый куст выглядит как пышный букет из 10–20 и более небольших цветков.",
+            note: "Важно: для поддержания такого «букетного» цветения сорту требуется хорошее освещение и регулярные калийно-фосфорные подкормки в период активного роста."
+        }
+    };
+
+    let historyStack = ['start'];
+
+    function render() {
+        const currentId = historyStack[historyStack.length - 1];
+        const node = tree[currentId];
+        const app = document.getElementById('app');
+        const nav = document.getElementById('nav-controls');
+
+        nav.style.display = historyStack.length > 1 ? 'flex' : 'none';
+
+        if (node.options) {
+            let html = `<div class="question-text">${node.question}</div><div class="options">`;
+            node.options.forEach(opt => {
+                html += `<button class="btn-option" onclick="selectOption('${opt.next}')">${opt.text}</button>`;
+            });
+            html += `</div>`;
+            app.innerHTML = html;
+        } else {
+            let noteHtml = node.note ? `<div class="expert-note">${node.note}</div>` : '';
+            app.innerHTML = `
+                <div class="result-box">
+                    <div class="result-title">${node.title}</div>
+                    <div class="result-desc">${node.text}</div>
+                </div>
+                ${noteHtml}
+                <button class="btn-restart" onclick="restart()">Определить другой сорт</button>
+            `;
+        }
+    }
+
+    function selectOption(nextId) {
+        if (tree[nextId]) {
+            historyStack.push(nextId);
+            render();
+        }
+    }
+
+    function goBack() {
+        if (historyStack.length > 1) {
+            historyStack.pop();
+            render();
+        }
+    }
+
+    function restart() {
+        historyStack = ['start'];
+        render();
+    }
+
+    render();
+</script>
+
+</body>
+</html>
